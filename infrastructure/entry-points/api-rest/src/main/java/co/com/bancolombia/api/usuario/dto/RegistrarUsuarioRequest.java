@@ -53,6 +53,23 @@ public record RegistrarUsuarioRequest(
         BigDecimal salarioBase
 ) {
 
+    /**
+     * Constructor compacto: Jackson lo llama al leer el JSON, antes de que corra Bean Validation.
+     * Se quitan los espacios sobrantes para que " ana@mail.com " pase @Email y llegue al caso de uso
+     * (que lo pasa a minúsculas y detecta si ya está registrado), y para que @Size no cuente esos espacios.
+     */
+    public RegistrarUsuarioRequest {
+        nombres = recortar(nombres);
+        apellidos = recortar(apellidos);
+        direccion = recortar(direccion);
+        telefono = recortar(telefono);
+        correoElectronico = recortar(correoElectronico);
+    }
+
+    private static String recortar(String valor) {
+        return valor == null ? null : valor.trim();
+    }
+
     public Usuario toDomain() {
         return Usuario.builder()
                 .nombres(nombres)

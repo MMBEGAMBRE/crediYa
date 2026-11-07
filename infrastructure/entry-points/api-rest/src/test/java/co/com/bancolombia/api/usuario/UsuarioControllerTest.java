@@ -7,6 +7,7 @@ import co.com.bancolombia.model.usuario.Usuario;
 import co.com.bancolombia.usecase.registrarusuario.RegistrarUsuarioUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -17,9 +18,11 @@ import org.springframework.web.context.WebApplicationContext;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -84,6 +87,28 @@ class UsuarioControllerTest {
                 .jsonPath("$.correo_electronico").isEqualTo("ana.perez@crediya.com")
                 .jsonPath("$.fecha_nacimiento").isEqualTo("1995-04-12")
                 .jsonPath("$.id_rol").isEqualTo(3);
+    }
+
+    @Test
+    void aceptaCorreoConEspaciosAlrededorYLoEnviaRecortadoAlCasoDeUso() {
+        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0, Usuario.class).toBuilder().idUsuario(1L).build());
+
+        post(JSON_VALIDO.replace("\"ana.perez@crediya.com\"", "\"  Ana.Perez@CrediYa.com  \""))
+                .expectStatus().isCreated();
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(registrarUsuarioUseCase).registrar(captor.capture());
+        assertEquals("Ana.Perez@CrediYa.com", captor.getValue().getCorreoElectronico());
+    }
+
+    @Test
+    void responde409SiElCorreoConEspaciosYaEstaRegistrado() {
+        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+                .thenThrow(new CorreoYaRegistradoException("ana.perez@crediya.com"));
+
+        post(JSON_VALIDO.replace("\"ana.perez@crediya.com\"", "\"  ANA.PEREZ@CREDIYA.COM  \""))
+                .expectStatus().isEqualTo(409);
     }
 
     @Test
