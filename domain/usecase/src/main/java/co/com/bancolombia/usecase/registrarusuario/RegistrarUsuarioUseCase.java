@@ -24,7 +24,7 @@ public class RegistrarUsuarioUseCase {
     /** Busca el id del rol CLIENTE para asignárselo al nuevo usuario. */
     private final RolRepository rolRepository;
 
-    public Usuario registrar(Usuario usuario) {
+    public Usuario registrarUsuario(Usuario usuario) {
         if (usuario == null) {
             throw new DatosInvalidosException("Los datos del usuario son obligatorios");
         }

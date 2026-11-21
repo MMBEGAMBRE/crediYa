@@ -70,7 +70,7 @@ class UsuarioControllerTest {
 
     @Test
     void responde201ConElUsuarioRegistrado() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class))).thenReturn(Usuario.builder()
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class))).thenReturn(Usuario.builder()
                 .idUsuario(1L)
                 .nombres("Ana Maria")
                 .apellidos("Perez Gomez")
@@ -91,20 +91,20 @@ class UsuarioControllerTest {
 
     @Test
     void aceptaCorreoConEspaciosAlrededorYLoEnviaRecortadoAlCasoDeUso() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0, Usuario.class).toBuilder().idUsuario(1L).build());
 
         post(JSON_VALIDO.replace("\"ana.perez@crediya.com\"", "\"  Ana.Perez@CrediYa.com  \""))
                 .expectStatus().isCreated();
 
         ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
-        verify(registrarUsuarioUseCase).registrar(captor.capture());
+        verify(registrarUsuarioUseCase).registrarUsuario(captor.capture());
         assertEquals("Ana.Perez@CrediYa.com", captor.getValue().getCorreoElectronico());
     }
 
     @Test
     void responde409SiElCorreoConEspaciosYaEstaRegistrado() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class)))
                 .thenThrow(new CorreoYaRegistradoException("ana.perez@crediya.com"));
 
         post(JSON_VALIDO.replace("\"ana.perez@crediya.com\"", "\"  ANA.PEREZ@CREDIYA.COM  \""))
@@ -147,7 +147,7 @@ class UsuarioControllerTest {
 
     @Test
     void responde400SiElCasoDeUsoRechazaLosDatos() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class)))
                 .thenThrow(new DatosInvalidosException("correo_electronico no tiene un formato válido"));
 
         post(JSON_VALIDO)
@@ -158,7 +158,7 @@ class UsuarioControllerTest {
 
     @Test
     void responde409SiElCorreoYaEstaRegistrado() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class)))
                 .thenThrow(new CorreoYaRegistradoException("ana.perez@crediya.com"));
 
         post(JSON_VALIDO)
@@ -170,7 +170,7 @@ class UsuarioControllerTest {
 
     @Test
     void responde500ConMensajeGenericoSinExponerDetallesInternos() {
-        when(registrarUsuarioUseCase.registrar(any(Usuario.class)))
+        when(registrarUsuarioUseCase.registrarUsuario(any(Usuario.class)))
                 .thenThrow(new IllegalStateException("detalle interno secreto"));
 
         post(JSON_VALIDO)
