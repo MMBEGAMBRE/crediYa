@@ -10,13 +10,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
  * Modelo de dominio del usuario (solicitante).
  * Representa al usuario tal como lo entiende el negocio, sin anotaciones de JPA ni de la web.
- * Es dueño de sus propias reglas: cómo se normalizan sus datos y cuándo son válidos.
+ * Es dueño de sus propias reglas: cuándo sus datos son válidos.
  */
 @Getter
 @NoArgsConstructor
@@ -38,22 +37,6 @@ public class Usuario {
     private String correoElectronico;
     private BigDecimal salarioBase;
     private Long idRol;
-
-    /**
-     * Devuelve una copia sin espacios sobrantes y con el correo en minúsculas,
-     * para que "Ana@Mail.com " y "ana@mail.com" se consideren el mismo correo.
-     * No modifica el usuario original.
-     */
-    public Usuario normalizado() {
-        String correo = recortar(correoElectronico);
-        return toBuilder()
-                .nombres(recortar(nombres))
-                .apellidos(recortar(apellidos))
-                .direccion(recortar(direccion))
-                .telefono(recortar(telefono))
-                .correoElectronico(correo == null ? null : correo.toLowerCase(Locale.ROOT))
-                .build();
-    }
 
     /**
      * Verifica las reglas de negocio del usuario y reporta todos los errores juntos.
@@ -85,10 +68,6 @@ public class Usuario {
         if (!errores.isEmpty()) {
             throw new DatosInvalidosException(String.join("; ", errores));
         }
-    }
-
-    private static String recortar(String valor) {
-        return valor == null ? null : valor.trim();
     }
 
     private static boolean estaVacio(String valor) {

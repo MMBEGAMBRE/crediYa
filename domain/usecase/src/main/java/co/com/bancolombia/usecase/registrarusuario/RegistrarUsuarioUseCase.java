@@ -4,6 +4,7 @@ import co.com.bancolombia.model.exceptions.CorreoYaRegistradoException;
 import co.com.bancolombia.model.exceptions.DatosInvalidosException;
 import co.com.bancolombia.model.exceptions.RolNoEncontradoException;
 import co.com.bancolombia.model.rol.gateways.RolRepository;
+import co.com.bancolombia.model.usuario.NormalizadorUsuario;
 import co.com.bancolombia.model.usuario.Usuario;
 import co.com.bancolombia.model.usuario.gateways.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ public class RegistrarUsuarioUseCase {
             throw new DatosInvalidosException("Los datos del usuario son obligatorios");
         }
 
-        Usuario normalizado = usuario.normalizado();
+        Usuario normalizado = NormalizadorUsuario.normalizar(usuario);
         normalizado.validar();
 
         if (usuarioRepository.existePorCorreoElectronico(normalizado.getCorreoElectronico())) {

@@ -10,8 +10,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,47 +28,6 @@ class UsuarioTest {
                 .correoElectronico("ana.perez@crediya.com")
                 .salarioBase(new BigDecimal("3500000"))
                 .build();
-    }
-
-    // ---------- normalizado() ----------
-
-    @Test
-    void normalizadoQuitaEspaciosYPasaElCorreoAMinusculas() {
-        Usuario conEspacios = usuarioValido.toBuilder()
-                .nombres("  Ana Maria  ")
-                .apellidos(" Perez Gomez ")
-                .direccion(" Calle 10 # 20-30 ")
-                .telefono(" 3001234567 ")
-                .correoElectronico("  Ana.Perez@CrediYa.COM ")
-                .build();
-
-        Usuario normalizado = conEspacios.normalizado();
-
-        assertEquals("Ana Maria", normalizado.getNombres());
-        assertEquals("Perez Gomez", normalizado.getApellidos());
-        assertEquals("Calle 10 # 20-30", normalizado.getDireccion());
-        assertEquals("3001234567", normalizado.getTelefono());
-        assertEquals("ana.perez@crediya.com", normalizado.getCorreoElectronico());
-    }
-
-    @Test
-    void normalizadoConservaLosNulos() {
-        Usuario conNulos = Usuario.builder().build();
-
-        Usuario normalizado = conNulos.normalizado();
-
-        assertNull(normalizado.getNombres());
-        assertNull(normalizado.getCorreoElectronico());
-        assertNull(normalizado.getTelefono());
-    }
-
-    @Test
-    void normalizadoNoModificaElOriginal() {
-        Usuario original = usuarioValido.toBuilder().correoElectronico(" ANA@CREDIYA.COM ").build();
-
-        original.normalizado();
-
-        assertEquals(" ANA@CREDIYA.COM ", original.getCorreoElectronico());
     }
 
     // ---------- validar() ----------
