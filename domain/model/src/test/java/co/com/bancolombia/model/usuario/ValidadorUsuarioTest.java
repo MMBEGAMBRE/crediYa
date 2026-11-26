@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class UsuarioTest {
+class ValidadorUsuarioTest {
 
     private Usuario usuarioValido;
 
@@ -30,33 +30,40 @@ class UsuarioTest {
                 .build();
     }
 
-    // ---------- validar() ----------
+    @Test
+    void aceptaUnUsuarioValido() {
+        assertDoesNotThrow(() -> ValidadorUsuario.validar(usuarioValido));
+    }
 
     @Test
-    void validarAceptaUnUsuarioValido() {
-        assertDoesNotThrow(() -> usuarioValido.validar());
+    void rechazaUsuarioNulo() {
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class,
+                () -> ValidadorUsuario.validar(null));
+
+        assertTrue(ex.getMessage().contains("Los datos del usuario son obligatorios"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "15000000", "0.01", "14999999.99"})
-    void validarAceptaSalariosDentroDelRangoIncluyendoLimites(String salario) {
+    void aceptaSalariosDentroDelRangoIncluyendoLimites(String salario) {
         Usuario usuario = usuarioValido.toBuilder().salarioBase(new BigDecimal(salario)).build();
 
-        assertDoesNotThrow(usuario::validar);
+        assertDoesNotThrow(() -> ValidadorUsuario.validar(usuario));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"-0.01", "-1", "15000000.01", "20000000"})
-    void validarRechazaSalarioFueraDeRango(String salario) {
+    void rechazaSalarioFueraDeRango(String salario) {
         Usuario usuario = usuarioValido.toBuilder().salarioBase(new BigDecimal(salario)).build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, usuario::validar);
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class,
+                () -> ValidadorUsuario.validar(usuario));
 
         assertTrue(ex.getMessage().contains("salario_base debe estar entre 0 y 15000000"));
     }
 
     @Test
-    void validarReportaTodosLosCamposObligatoriosVacios() {
+    void reportaTodosLosCamposObligatoriosVacios() {
         Usuario vacio = Usuario.builder()
                 .nombres("")
                 .apellidos("   ")
@@ -64,7 +71,8 @@ class UsuarioTest {
                 .salarioBase(null)
                 .build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, vacio::validar);
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class,
+                () -> ValidadorUsuario.validar(vacio));
 
         assertTrue(ex.getMessage().contains("nombres es obligatorio"));
         assertTrue(ex.getMessage().contains("apellidos es obligatorio"));
@@ -74,10 +82,11 @@ class UsuarioTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"no-es-correo", "ana@", "@crediya.com", "ana@crediya", "ana perez@crediya.com"})
-    void validarRechazaCorreoConFormatoInvalido(String correo) {
+    void rechazaCorreoConFormatoInvalido(String correo) {
         Usuario usuario = usuarioValido.toBuilder().correoElectronico(correo).build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, usuario::validar);
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class,
+                () -> ValidadorUsuario.validar(usuario));
 
         assertTrue(ex.getMessage().contains("correo_electronico no tiene un formato válido"));
     }

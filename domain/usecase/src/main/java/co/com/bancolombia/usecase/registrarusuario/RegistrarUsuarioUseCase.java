@@ -1,18 +1,22 @@
 package co.com.bancolombia.usecase.registrarusuario;
 
 import co.com.bancolombia.model.exceptions.CorreoYaRegistradoException;
-import co.com.bancolombia.model.exceptions.DatosInvalidosException;
 import co.com.bancolombia.model.exceptions.RolNoEncontradoException;
 import co.com.bancolombia.model.rol.gateways.RolRepository;
 import co.com.bancolombia.model.usuario.NormalizadorUsuario;
 import co.com.bancolombia.model.usuario.Usuario;
+import co.com.bancolombia.model.usuario.ValidadorUsuario;
 import co.com.bancolombia.model.usuario.gateways.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 
 /**
  * Caso de uso HU-01: registrar un nuevo usuario (solicitante).
- * Su única responsabilidad es coordinar el registro: pide al usuario que se normalice y valide,
- * verifica que el correo no exista, le asigna el rol CLIENTE y lo guarda.
+ *
+ * <p>Responsabilidad única: registrar al usuario. Delega en otras clases lo que no es registrar:</p>
+ * <ul>
+ *     <li>{@link NormalizadorUsuario}: limpia los datos (espacios y correo en minúsculas).</li>
+ *     <li>{@link ValidadorUsuario}: revisa las reglas de negocio (obligatorios, formato, salario).</li>
+ * </ul>
  */
 @RequiredArgsConstructor
 public class RegistrarUsuarioUseCase {
@@ -26,20 +30,20 @@ public class RegistrarUsuarioUseCase {
     private final RolRepository rolRepository;
 
     public Usuario registrarUsuario(Usuario usuario) {
-        if (usuario == null) {
-            throw new DatosInvalidosException("Los datos del usuario son obligatorios");
-        }
-
+        // 1. Preparar los datos: limpiarlos y revisar que sean válidos.
         Usuario normalizado = NormalizadorUsuario.normalizar(usuario);
-        normalizado.validar();
+        ValidadorUsuario.validar(normalizado);
 
+        // 2. El correo no puede estar registrado por otro usuario.
         if (usuarioRepository.existePorCorreoElectronico(normalizado.getCorreoElectronico())) {
             throw new CorreoYaRegistradoException(normalizado.getCorreoElectronico());
         }
 
+        // 3. Todo usuario nuevo queda con el rol CLIENTE.
         Long idRolCliente = rolRepository.buscarIdPorNombre(ROL_POR_DEFECTO)
                 .orElseThrow(() -> new RolNoEncontradoException(ROL_POR_DEFECTO));
 
+        // 4. Guardar. El id lo genera la base de datos, por eso se envía en null.
         Usuario aGuardar = normalizado.toBuilder()
                 .idUsuario(null)
                 .idRol(idRolCliente)
