@@ -10,13 +10,20 @@ import java.time.LocalDate;
 
 /**
  * Modelo de dominio del usuario (solicitante).
- * Representa al usuario tal como lo entiende el negocio, sin anotaciones de JPA ni de la web.
+ *
+ * <p>Solo guarda los datos del usuario tal como los entiende el negocio,
+ * sin anotaciones de JPA ni de la web. No tiene lógica:</p>
+ * <ul>
+ *     <li>Limpiar los datos lo hace {@link NormalizadorUsuario}.</li>
+ *     <li>Validar los datos lo hace {@link ValidadorUsuario}.</li>
+ * </ul>
  */
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public class Usuario {
+
     private Long idUsuario;
     private String nombres;
     private String apellidos;

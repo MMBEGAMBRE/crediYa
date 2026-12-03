@@ -68,7 +68,7 @@ class RegistrarUsuarioUseCaseTest {
         when(usuarioRepository.guardar(any(Usuario.class)))
                 .thenAnswer(inv -> ((Usuario) inv.getArgument(0)).toBuilder().idUsuario(1L).build());
 
-        Usuario resultado = useCase.registrar(usuarioValido);
+        Usuario resultado = useCase.registrarUsuario(usuarioValido);
 
         assertEquals(1L, resultado.getIdUsuario());
         assertEquals(ID_ROL_CLIENTE, resultado.getIdRol());
@@ -86,7 +86,7 @@ class RegistrarUsuarioUseCaseTest {
         when(rolRepository.buscarIdPorNombre("CLIENTE")).thenReturn(Optional.of(ID_ROL_CLIENTE));
         when(usuarioRepository.guardar(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        useCase.registrar(conEspacios);
+        useCase.registrarUsuario(conEspacios);
 
         ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
         verify(usuarioRepository).guardar(captor.capture());
@@ -103,7 +103,7 @@ class RegistrarUsuarioUseCaseTest {
         when(rolRepository.buscarIdPorNombre("CLIENTE")).thenReturn(Optional.of(ID_ROL_CLIENTE));
         when(usuarioRepository.guardar(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Usuario resultado = useCase.registrar(usuarioValido.toBuilder().salarioBase(new BigDecimal(salario)).build());
+        Usuario resultado = useCase.registrarUsuario(usuarioValido.toBuilder().salarioBase(new BigDecimal(salario)).build());
 
         assertEquals(new BigDecimal(salario), resultado.getSalarioBase());
     }
@@ -114,7 +114,7 @@ class RegistrarUsuarioUseCaseTest {
     void lanzaCorreoYaRegistradoSiElCorreoExiste() {
         when(usuarioRepository.existePorCorreoElectronico("ana.perez@crediya.com")).thenReturn(true);
 
-        assertThrows(CorreoYaRegistradoException.class, () -> useCase.registrar(usuarioValido));
+        assertThrows(CorreoYaRegistradoException.class, () -> useCase.registrarUsuario(usuarioValido));
 
         verify(usuarioRepository, never()).guardar(any());
         verifyNoInteractions(rolRepository);
@@ -127,7 +127,7 @@ class RegistrarUsuarioUseCaseTest {
     void rechazaSalarioFueraDeRango(String salario) {
         Usuario usuario = usuarioValido.toBuilder().salarioBase(new BigDecimal(salario)).build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrar(usuario));
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrarUsuario(usuario));
 
         assertTrue(ex.getMessage().contains("salario_base debe estar entre 0 y 15000000"));
         verifyNoInteractions(usuarioRepository, rolRepository);
@@ -144,7 +144,7 @@ class RegistrarUsuarioUseCaseTest {
                 .salarioBase(null)
                 .build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrar(vacio));
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrarUsuario(vacio));
 
         assertTrue(ex.getMessage().contains("nombres es obligatorio"));
         assertTrue(ex.getMessage().contains("apellidos es obligatorio"));
@@ -158,7 +158,7 @@ class RegistrarUsuarioUseCaseTest {
     void rechazaCorreoConFormatoInvalido(String correo) {
         Usuario usuario = usuarioValido.toBuilder().correoElectronico(correo).build();
 
-        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrar(usuario));
+        DatosInvalidosException ex = assertThrows(DatosInvalidosException.class, () -> useCase.registrarUsuario(usuario));
 
         assertTrue(ex.getMessage().contains("correo_electronico no tiene un formato válido"));
         verifyNoInteractions(usuarioRepository, rolRepository);
@@ -166,7 +166,7 @@ class RegistrarUsuarioUseCaseTest {
 
     @Test
     void rechazaUsuarioNulo() {
-        assertThrows(DatosInvalidosException.class, () -> useCase.registrar(null));
+        assertThrows(DatosInvalidosException.class, () -> useCase.registrarUsuario(null));
         verifyNoInteractions(usuarioRepository, rolRepository);
     }
 
@@ -177,7 +177,7 @@ class RegistrarUsuarioUseCaseTest {
         when(usuarioRepository.existePorCorreoElectronico(any())).thenReturn(false);
         when(rolRepository.buscarIdPorNombre("CLIENTE")).thenReturn(Optional.empty());
 
-        assertThrows(RolNoEncontradoException.class, () -> useCase.registrar(usuarioValido));
+        assertThrows(RolNoEncontradoException.class, () -> useCase.registrarUsuario(usuarioValido));
 
         verify(usuarioRepository, never()).guardar(any());
     }

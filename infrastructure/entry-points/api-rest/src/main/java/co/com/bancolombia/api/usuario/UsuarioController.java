@@ -27,10 +27,10 @@ public class UsuarioController {
     private final RegistrarUsuarioUseCase registrarUsuarioUseCase;
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegistrarUsuarioRequest request) {
+    public ResponseEntity<UsuarioResponse> registrarUsuario(@Valid @RequestBody RegistrarUsuarioRequest request) {
         log.info("Petición recibida: registrar usuario");
 
-        Usuario registrado = registrarUsuarioUseCase.registrar(request.toDomain());
+        Usuario registrado = registrarUsuarioUseCase.registrarUsuario(request.toDomain());
 
         log.info("Usuario registrado exitosamente con id {}", registrado.getIdUsuario());
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.fromDomain(registrado));
